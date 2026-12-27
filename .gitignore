@@ -1,0 +1,6 @@
+*
+!/.gitignore
+!/README.md
+!/monitor.py
+!/test_monitor.py
+!/disk-watch.service
