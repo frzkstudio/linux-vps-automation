@@ -1,5 +1,7 @@
 # Linux VPS Automation
 
+[![CI](https://github.com/frzkstudio/linux-vps-automation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/frzkstudio/linux-vps-automation/actions/workflows/ci.yml)
+
 **Python · Ubuntu · systemd · journald**
 
 A small disk monitor for a Linux VPS. If usage falls from 93% to 89%, should the critical alert disappear? This worker keeps the alert active until usage falls below 85%, even if the process restarts in between.
@@ -32,13 +34,18 @@ Use `python3 monitor.py --once` to read the local root filesystem once. This pri
 - [disk-watch.service](disk-watch.service) uses a dynamic user, a private network namespace and a read-only system filesystem. The worker writes JSON to the journal. Failed processes restart after 10 seconds, with at most four starts per two minutes.
 - [Eight tests](test_monitor.py) cover thresholds, recovery, invalid readings, restart behavior, missing or damaged state, failed writes, demo output and the service loop.
 
-## Optional Ubuntu lab
+## Continuous integration
 
-To validate the unit without installing anything, run the following on Ubuntu with systemd and Python 3 installed.
+[CI](.github/workflows/ci.yml) runs on pushes to `main`, pull requests and manual dispatches. It runs the tests on Python 3.10 through 3.15 and checks the systemd unit once on Ubuntu 24.04. The check reads the unit file without installing or starting the service. It does not test the deployed script path or runtime behavior.
+
+To reproduce the checks locally with Python 3.10+ and systemd 250+ on Linux, run the following from the repository root.
 
 ```sh
-systemd-analyze verify --man=no ./disk-watch.service
+python3 -m unittest discover -v
+systemd-analyze verify --man=no --generators=no --recursive-errors=no ./disk-watch.service
 ```
+
+## Optional Ubuntu lab
 
 For a disposable test VM, first check that the two destination paths are unused. The commands below create a dedicated directory, install the worker and start it for this boot only.
 

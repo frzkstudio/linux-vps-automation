@@ -4,3 +4,6 @@
 !/monitor.py
 !/test_monitor.py
 !/disk-watch.service
+!/.github/
+!/.github/workflows/
+!/.github/workflows/ci.yml
